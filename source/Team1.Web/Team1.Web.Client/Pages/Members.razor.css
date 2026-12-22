@@ -1,0 +1,66 @@
+.members-grid-root {
+    --cert-level-max-width: var(--is-active-column-max-width);
+    --created-date-max-width: 130px;
+}
+
+.members-unauthorized-grid {
+    grid-template-columns: repeat(2, auto);
+}
+
+.members-grid {
+    grid-template-columns: repeat(2, auto);
+}
+
+.members-admin-grid {
+    grid-template-columns: repeat(2, auto);
+}
+
+@container (min-width: 576px) {
+    .members-unauthorized-grid {
+        grid-template-columns: repeat(3, auto);
+    }
+
+    .members-grid {
+        grid-template-columns: repeat(3, auto);
+    }
+
+    .members-admin-grid {
+        grid-template-columns: repeat(2, auto) minmax(auto,var(--is-active-column-max-width)) minmax(auto,var(--is-active-column-max-width));
+    }
+}
+
+@container (min-width: 768px) {
+    .members-unauthorized-grid {
+        grid-template-columns: repeat(2, auto) minmax(auto, var(--cert-level-max-width)) auto;
+    }
+
+    .members-grid {
+        grid-template-columns: repeat(4, auto);
+    }
+
+    .members-admin-grid {
+        grid-template-columns: repeat(2, auto) minmax(auto,var(--is-active-column-max-width)) minmax(auto,var(--is-active-column-max-width));
+    }
+}
+
+@container (min-width: 992px) {
+    .members-grid {
+        grid-template-columns: repeat(3, auto) minmax(auto, var(--cert-level-max-width)) auto;
+    }
+
+    .members-admin-grid {
+        grid-template-columns: repeat(3, auto) minmax(auto,var(--cert-level-max-width)) minmax(auto,var(--is-active-column-max-width)) minmax(auto,var(--is-active-column-max-width));
+    }
+}
+
+@container (min-width: 1200px) {
+    .members-admin-grid {
+        grid-template-columns: repeat(3, auto) minmax(auto,var(--cert-level-max-width)) repeat(2, auto) minmax(auto,var(--is-active-column-max-width)) minmax(auto,var(--is-active-column-max-width));
+    }
+}
+
+@container (min-width: 1400px) {
+    .members-admin-grid {
+        grid-template-columns: repeat(3, auto) minmax(auto,var(--cert-level-max-width)) repeat(2, auto) minmax(auto,var(--created-date-max-width)) auto minmax(auto,var(--is-active-column-max-width)) minmax(auto,var(--is-active-column-max-width));
+    }
+}

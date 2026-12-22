@@ -1,5 +1,5 @@
 ﻿@page "/members"
-
+@using Team1.Web.Client.Shared
 <PageTitle>Members - Michigan Team-1</PageTitle>
 
 <div class="row mb-2">
@@ -23,55 +23,64 @@
 }
 else
 {
-  <SmartishTable.Root SafeList="Dtos" @ref="smartishTable">
-    <table class="table table-condensed table-hover table-striped">
-      <thead>
-        <tr>
-          <SmartishTable.Sort Field="o => o.LastName" IsDefaultSort="true" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.LastName))</SmartishTable.Sort>
-          <SmartishTable.Sort Field="o => o.FirstName" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.FirstName))</SmartishTable.Sort>
-          <AuthorizeView>
-            <Authorized>
-              <SmartishTable.Sort Field="o => o.Email" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.Email))</SmartishTable.Sort>
-            </Authorized>
-          </AuthorizeView>
-          <SmartishTable.Sort Field="o => o.CertificationLevel" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.CertificationLevel))</SmartishTable.Sort>
-          <SmartishTable.Sort Field="o => o.UserMemberTypesString" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.UserMemberTypesString))</SmartishTable.Sort>
-          <AuthorizeView Policy=@nameof(PolicyNames.UserAddEditDelete)>
-            <Authorized>
-              <SmartishTable.Sort Field="o => o.RoleNames" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.RoleNames))</SmartishTable.Sort>
-              <SmartishTable.Sort Field="o => o.AuditFieldsDto.CreatedDate" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(EventDto.AuditFieldsDto.CreatedDate))</SmartishTable.Sort>
-              <SmartishTable.Sort Field="o => o.AuditFieldsDto.CreatedByName" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(EventDto.AuditFieldsDto.CreatedByName))</SmartishTable.Sort>
-              <SmartishTable.Sort Field="o => o.IsActive" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.IsActive))</SmartishTable.Sort>
-              <SmartishTable.Sort Field="o => o.PaidUp" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.PaidUp))</SmartishTable.Sort>
-            </Authorized>
-          </AuthorizeView>
-        </tr>
-        <tr>
-          <td>
-            <select @bind="stringOperators[nameof(UserDto.LastName)]" class="form-select form-select-sm">
-              @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
-              {
-                <option value="@item">@item.GetDisplayName()</option>
-              }
-            </select>
-            <SmartishTable.FilterString Field="x => x.LastName" Context="filterContext" Operator="stringOperators[nameof(UserDto.LastName)]">
-              <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" />
-            </SmartishTable.FilterString>
-          </td>
-          <td>
-            <select @bind="stringOperators[nameof(UserDto.FirstName)]" class="form-select form-select-sm">
-              @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
-              {
-                <option value="@item">@item.GetDisplayName()</option>
-              }
-            </select>
-            <SmartishTable.FilterString Field="x => x.FirstName" Context="filterContext" Operator="stringOperators[nameof(UserDto.FirstName)]">
-              <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" />
-            </SmartishTable.FilterString>
-          </td>
-          <AuthorizeView>
-            <Authorized>
-              <td>
+  <div class="gt-grid-container">
+    <SmartishTable.Root SafeList="Dtos" @ref="smartishTable" HeaderTag="div">
+      <div class="members-grid-root @(!userInfo.IsAuthenticated ? "members-unauthorized-grid" : userInfo.UserPolicies!.UserAddEditDelete ? "members-admin-grid" : "members-grid") gt-grid gt-grid-striped gt-grid-hover">
+        <div class="gt-child-grid sticky-md-top sticky-undernav">
+          <div class="gt-grid-header">
+            <div class="gt-grid-row-wrapper">
+              <div>
+                <DisplayDrawer ShowDrawer="true" DrawerButtonClass="@GetDrawerButtonClass()" @bind-Collapsed="sortsCollapsed" IsSortOrFilter="true">
+                  <SmartishTable.Sort Field="o => o.LastName" IsDefaultSort="true" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.LastName))</SmartishTable.Sort>
+                </DisplayDrawer>
+              </div>
+              <SmartishTable.Sort Field="o => o.FirstName" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.FirstName))</SmartishTable.Sort>
+              <AuthorizeView>
+                <Authorized>
+                  <SmartishTable.Sort Field="o => o.Email" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.Email))}")">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.Email))</SmartishTable.Sort>
+                </Authorized>
+              </AuthorizeView>
+              <SmartishTable.Sort Field="o => o.CertificationLevel" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.CertificationLevel))}")">
+                @PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.CertificationLevel))
+              </SmartishTable.Sort>
+              <SmartishTable.Sort Field="o => o.UserMemberTypesString" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.UserMemberTypesString))}")">
+                @PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.UserMemberTypesString))
+              </SmartishTable.Sort>
+              <AuthorizeView Policy=@nameof(PolicyNames.UserAddEditDelete)>
+                <Authorized>
+                  <SmartishTable.Sort Field="o => o.RoleNames" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.RoleNames))}")">
+                    @PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.RoleNames))
+                  </SmartishTable.Sort>
+                  <SmartishTable.Sort Field="o => o.AuditFieldsDto.CreatedDate" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.AuditFieldsDto.CreatedDate))}")">
+                    @PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(EventDto.AuditFieldsDto.CreatedDate))
+                  </SmartishTable.Sort>
+                  <SmartishTable.Sort Field="o => o.AuditFieldsDto.CreatedByName" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.AuditFieldsDto.CreatedByName))}")">
+                    @PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(EventDto.AuditFieldsDto.CreatedByName))
+                  </SmartishTable.Sort>
+                  <SmartishTable.Sort Field="o => o.IsActive" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.IsActive))}")">
+                    @PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.IsActive))
+                  </SmartishTable.Sort>
+                  <SmartishTable.Sort Field="o => o.PaidUp" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.PaidUp))}")">
+                    @PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.PaidUp))
+                  </SmartishTable.Sort>
+                </Authorized>
+              </AuthorizeView>
+            </div>
+            <div class="gt-grid-row-wrapper filters-row">
+              <div>
+                <DisplayDrawer ShowDrawer="true" DrawerButtonClass="@GetDrawerButtonClass(true)" @bind-Collapsed="filtersCollapsed" IsSortOrFilter="true">
+                  <select @bind="stringOperators[nameof(UserDto.LastName)]" class="form-select form-select-sm">
+                    @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
+                    {
+                      <option value="@item">@item.GetDisplayName()</option>
+                    }
+                  </select>
+                  <SmartishTable.FilterString Field="x => x.LastName" Context="filterContext" Operator="stringOperators[nameof(UserDto.LastName)]">
+                    <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" placeholder="@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.LastName))..." />
+                  </SmartishTable.FilterString>
+                </DisplayDrawer>
+              </div>
+              <div>
                 <select @bind="stringOperators[nameof(UserDto.FirstName)]" class="form-select form-select-sm">
                   @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
                   {
@@ -79,146 +88,188 @@ else
                   }
                 </select>
                 <SmartishTable.FilterString Field="x => x.FirstName" Context="filterContext" Operator="stringOperators[nameof(UserDto.FirstName)]">
-                  <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" />
+                  <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" placeholder="@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.FirstName))..." />
                 </SmartishTable.FilterString>
-              </td>
-            </Authorized>
-          </AuthorizeView>
-          <td>
-          </td>
-          <td>
-            <select @bind="stringOperators[nameof(UserDto.UserMemberTypesString)]" class="form-select form-select-sm">
-              @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
-              {
-                <option value="@item">@item.GetDisplayName()</option>
-              }
-            </select>
-            <SmartishTable.FilterString Field="x => x.UserMemberTypesString" Context="filterContext" Operator="stringOperators[nameof(UserDto.UserMemberTypesString)]">
-              <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" />
-            </SmartishTable.FilterString>
-          </td>
-          <AuthorizeView Policy=@nameof(PolicyNames.UserAddEditDelete)>
-            <Authorized>
-              <td>
-                <select @bind="stringOperators[nameof(UserDto.RoleNames)]" class="form-select form-select-sm">
-                  @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
-                  {
-                    <option value="@item">@item.GetDisplayName()</option>
-                  }
-                </select>
-                <SmartishTable.FilterString Field="x => x.RoleNames" Context="filterContext" Operator="stringOperators[nameof(UserDto.RoleNames)]">
-                  <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" />
-                </SmartishTable.FilterString>
-              </td>
-              <td>
-                <select @bind="createdDateTimeOperator" class="form-select form-select-sm">
-                  @foreach (var item in SmartishTable.Filters.DateTimeOperators.Equals.GetList())
-                  {
-                    <option value="@item">@item.GetDisplayName()</option>
-                  }
-                </select>
-                <SmartishTable.FilterDatesTimes SmartishTItem="UserDto" Field="x => x.AuditFieldsDto.CreatedDate" Context="filterContext" Operator="createdDateTimeOperator" FilterType="DateOnly?">
-                  <input type="date" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" />
-                </SmartishTable.FilterDatesTimes>
-              </td>
-              <td>
-                <select @bind="createdByNameOperator" class="form-select form-select-sm">
-                  @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
-                  {
-                    <option value="@item">@item.GetDisplayName()</option>
-                  }
-                </select>
-                <SmartishTable.FilterString SmartishTItem="UserDto" Field="x => x.AuditFieldsDto.CreatedByName" Context="filterContext" Operator="createdByNameOperator">
-                  <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" />
-                </SmartishTable.FilterString>
-              </td>
-              <td>
-                <select @bind="activeOperator" class="form-select form-select-sm">
-                  <option value="@SmartishTable.Filters.BooleanOperators.Equals">All</option>
-                  @foreach (var item in SmartishTable.Filters.BooleanOperators.Equals.GetList().Where(w => ((byte)w) > 8))
-                  {
-                    <option selected="@(activeOperator == item)" value="@item">@(item == SmartishTable.Filters.BooleanOperators.IsTrue ? "Yes" : "No")</option>
-                  }
-                </select>
-                <SmartishTable.FilterBoolean Field="o => o.IsActive" Operator="activeOperator"></SmartishTable.FilterBoolean>
-              </td>
-              <td>
-                <select @bind="paidUpOperator" class="form-select form-select-sm">
-                  <option value="@SmartishTable.Filters.BooleanOperators.Equals">All</option>
-                  @foreach (var item in SmartishTable.Filters.BooleanOperators.Equals.GetList().Where(w => ((byte)w) > 8))
-                  {
-                    <option selected="@(paidUpOperator == item)" value="@item">@(item == SmartishTable.Filters.BooleanOperators.IsTrue ? "Yes" : "No")</option>
-                  }
-                </select>
-                <SmartishTable.FilterBoolean Field="o => o.PaidUp" Operator="paidUpOperator"></SmartishTable.FilterBoolean>
-              </td>
-            </Authorized>
-          </AuthorizeView>
-        </tr>
-      </thead>
-      <tbody>
-        <SmartishTable.Repeater Context="row">
-          <RowTemplate>
-            <tr class="align-middle">
-              <td>
-                <AuthorizeView Policy=@nameof(PolicyNames.UserAddEditDelete)>
-                  <Authorized>
-                    <NavLink class="btn btn-link btn-sm" href="@($"member/{row.Item.UserId}")">
-                      <span class="fa fa-edit"></span>
-                      @row.Item.LastName
-                    </NavLink>
-                  </Authorized>
-                  <NotAuthorized>
-                    @row.Item.LastName
-                  </NotAuthorized>
-                </AuthorizeView>
-              </td>
-              <td>@row.Item.FirstName</td>
+              </div>
               <AuthorizeView>
                 <Authorized>
-                  <td>@row.Item.Email</td>
+                  <div class="@GetColumnCSS(nameof(UserDto.Email)) @(filtersCollapsed ? "d-none" : "")">
+                    <select @bind="stringOperators[nameof(UserDto.Email)]" class="form-select form-select-sm">
+                      @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
+                      {
+                        <option value="@item">@item.GetDisplayName()</option>
+                      }
+                    </select>
+                    <SmartishTable.FilterString Field="x => x.Email" Context="filterContext" Operator="stringOperators[nameof(UserDto.Email)]">
+                      <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" placeholder="@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.Email))..." />
+                    </SmartishTable.FilterString>
+                  </div>
                 </Authorized>
               </AuthorizeView>
-              <td class="text-center">@row.Item.CertificationLevel</td>
-              <td>@row.Item.UserMemberTypesString</td>
+              <div class="d-none @GetColumnCSS(nameof(UserDto.CertificationLevel))">
+                <!-- CertificationLevel -->
+              </div>
+              <div class="@(filtersCollapsed ? "d-none" : "") @GetColumnCSS(nameof(UserDto.UserMemberTypesString))">
+                <select @bind="stringOperators[nameof(UserDto.UserMemberTypesString)]" class="form-select form-select-sm">
+                  @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
+                  {
+                    <option value="@item">@item.GetDisplayName()</option>
+                  }
+                </select>
+                <SmartishTable.FilterString Field="x => x.UserMemberTypesString" Context="filterContext" Operator="stringOperators[nameof(UserDto.UserMemberTypesString)]">
+                  <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" placeholder="@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.UserMemberTypesString))..." />
+                </SmartishTable.FilterString>
+              </div>
               <AuthorizeView Policy=@nameof(PolicyNames.UserAddEditDelete)>
                 <Authorized>
-                  <td>@row.Item.RoleNames</td>
-                  <td class="text-center">@row.Item.AuditFieldsDto.CreatedDate?.ToShortDateString()</td>
-                  <td>@row.Item.AuditFieldsDto.CreatedByName</td>
-                  <td class="text-center">
-                    <IsActive Value="@row.Item.IsActive" />
-                  </td>
-                  <td class="text-center">
-                    <IsActive Value="@row.Item.PaidUp" />
-                  </td>
+                  <div class="@GetColumnCSS(nameof(UserDto.RoleNames)) @(filtersCollapsed ? "d-none" : "")">
+                    <select @bind="stringOperators[nameof(UserDto.RoleNames)]" class="form-select form-select-sm">
+                      @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
+                      {
+                        <option value="@item">@item.GetDisplayName()</option>
+                      }
+                    </select>
+                    <SmartishTable.FilterString Field="x => x.RoleNames" Context="filterContext" Operator="stringOperators[nameof(UserDto.RoleNames)]">
+                      <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" placeholder="@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.RoleNames))..." />
+                    </SmartishTable.FilterString>
+                  </div>
+                  <div class="@GetColumnCSS(nameof(UserDto.AuditFieldsDto.CreatedDate)) @(filtersCollapsed ? "d-none" : "")">
+                    <label class="col-form-label cb-d-xxl-none">@PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(UserDto.AuditFieldsDto.CreatedDate))</label>
+                    <select @bind="createdDateTimeOperator" class="form-select form-select-sm">
+                      @foreach (var item in SmartishTable.Filters.DateTimeOperators.Equals.GetList())
+                      {
+                        <option value="@item">@item.GetDisplayName()</option>
+                      }
+                    </select>
+                    <SmartishTable.FilterDatesTimes SmartishTItem="UserDto" Field="x => x.AuditFieldsDto.CreatedDate" Context="filterContext" Operator="createdDateTimeOperator" FilterType="DateOnly?">
+                      <input type="date" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" placeholder="@PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(UserDto.AuditFieldsDto.CreatedDate))..." />
+                    </SmartishTable.FilterDatesTimes>
+                  </div>
+                  <div class="@GetColumnCSS(nameof(UserDto.AuditFieldsDto.CreatedByName)) @(filtersCollapsed ? "d-none" : "")">
+                    <select @bind="createdByNameOperator" class="form-select form-select-sm">
+                      @foreach (var item in SmartishTable.Filters.StringOperators.Equals.GetList())
+                      {
+                        <option value="@item">@item.GetDisplayName()</option>
+                      }
+                    </select>
+                    <SmartishTable.FilterString SmartishTItem="UserDto" Field="x => x.AuditFieldsDto.CreatedByName" Context="filterContext" Operator="createdByNameOperator">
+                      <input type="text" @bind-value="@filterContext.FilterValue" @bind-value:event="oninput" name="Search" class="form-control form-control-sm" placeholder="@PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(UserDto.AuditFieldsDto.CreatedByName))..." />
+                    </SmartishTable.FilterString>
+                  </div>
+                  <div class="@(filtersCollapsed ? "d-none" : "") @GetColumnCSS(nameof(UserDto.IsActive))">
+                    <label class="col-form-label cb-d-sm-none">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.IsActive))</label>
+                    <select @bind="activeOperator" class="form-select form-select-sm">
+                      <option value="@SmartishTable.Filters.BooleanOperators.Equals">All</option>
+                      @foreach (var item in SmartishTable.Filters.BooleanOperators.Equals.GetList().Where(w => ((byte)w) > 8))
+                      {
+                        <option selected="@(activeOperator == item)" value="@item">@(item == SmartishTable.Filters.BooleanOperators.IsTrue ? "Yes" : "No")</option>
+                      }
+                    </select>
+                    <SmartishTable.FilterBoolean Field="o => o.IsActive" Operator="activeOperator"></SmartishTable.FilterBoolean>
+                  </div>
+                  <div class="@(filtersCollapsed ? "d-none" : "") @GetColumnCSS(nameof(UserDto.PaidUp))">
+                    <label class="col-form-label cb-d-sm-none">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.PaidUp))</label>
+                    <select @bind="paidUpOperator" class="form-select form-select-sm">
+                      <option value="@SmartishTable.Filters.BooleanOperators.Equals">All</option>
+                      @foreach (var item in SmartishTable.Filters.BooleanOperators.Equals.GetList().Where(w => ((byte)w) > 8))
+                      {
+                        <option selected="@(paidUpOperator == item)" value="@item">@(item == SmartishTable.Filters.BooleanOperators.IsTrue ? "Yes" : "No")</option>
+                      }
+                    </select>
+                    <SmartishTable.FilterBoolean Field="o => o.PaidUp" Operator="paidUpOperator"></SmartishTable.FilterBoolean>
+                  </div>
                 </Authorized>
               </AuthorizeView>
-            </tr>
-          </RowTemplate>
-          <EmptyTemplate>
-            <tr>
-              <td colspan="20">
-                <EmptyDataRow />
-              </td>
-            </tr>
-          </EmptyTemplate>
-        </SmartishTable.Repeater>
-      </tbody>
-      <tfoot>
-        <tr>
-          <td colspan="20">
-            <SmartishTable.Pagination Context="Pager">
-              <SmartishTablePager Paginator="Pager"></SmartishTablePager>
-            </SmartishTable.Pagination>
-          </td>
-        </tr>
-      </tfoot>
-    </table>
-  </SmartishTable.Root>
+            </div>
+          </div>
+        </div>
+        <div class="gt-grid-body">
+          <SmartishTable.Repeater Context="row">
+            <RowTemplate>
+              <div class="gt-grid-row-wrapper">
+                <div>
+                  <DisplayDrawer ShowDrawer="true" DrawerButtonClass="@GetDrawerButtonClass()" @bind-Collapsed="row.Item.RowCollapsed" IsSortOrFilter="false">
+                    <AuthorizeView Policy=@nameof(PolicyNames.UserAddEditDelete)>
+                      <Authorized>
+                        <NavLink class="btn btn-link btn-sm" href="@($"member/{row.Item.UserId}")">
+                          <span class="fa fa-edit"></span>
+                          @row.Item.LastName
+                        </NavLink>
+                      </Authorized>
+                      <NotAuthorized>
+                        @row.Item.LastName
+                      </NotAuthorized>
+                    </AuthorizeView>
+                  </DisplayDrawer>
+                </div>
+                <div>@row.Item.FirstName</div>
+                <AuthorizeView>
+                  <Authorized>
+                    <div class="inline-form-control-grid @GetColumnCSS(nameof(UserDto.Email)) @(row.Item.RowCollapsed ? "d-none" : "")">
+                      <label class="col-form-label cb-d-@GetColumnBreakpoint(nameof(UserDto.Email))-none">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.Email))</label>
+                      @row.Item.Email
+                    </div>
+                  </Authorized>
+                </AuthorizeView>
+                <div class="inline-form-control-grid @GetColumnCSS(nameof(UserDto.CertificationLevel)) @(row.Item.RowCollapsed ? "d-none" : "")">
+                  <label class="col-form-label cb-d-@GetColumnBreakpoint(nameof(UserDto.CertificationLevel))-none">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.CertificationLevel))</label>
+                  @row.Item.CertificationLevel
+                </div>
+                <div class="inline-form-control-grid @GetColumnCSS(nameof(UserDto.UserMemberTypesString)) @(row.Item.RowCollapsed ? "d-none" : "")">
+                  <label class="col-form-label cb-d-@GetColumnBreakpoint(nameof(UserDto.UserMemberTypesString))-none">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.UserMemberTypesString))</label>
+                  @row.Item.UserMemberTypesString
+                </div>
+                <AuthorizeView Policy=@nameof(PolicyNames.UserAddEditDelete)>
+                  <Authorized>
+                    <div class="inline-form-control-grid @GetColumnCSS(nameof(UserDto.RoleNames)) @(row.Item.RowCollapsed ? "d-none" : "")">
+                      <label class="col-form-label cb-d-xxl-none">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.RoleNames))</label>
+                      @row.Item.RoleNames
+                    </div>
+                    <div class="inline-form-control-grid @GetColumnCSS(nameof(UserDto.AuditFieldsDto.CreatedDate)) @(row.Item.RowCollapsed ? "d-none" : "")">
+                      <label class="col-form-label cb-d-xxl-none">@PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(UserDto.AuditFieldsDto.CreatedDate))</label>
+                      @row.Item.AuditFieldsDto.CreatedDate.ToDateString()
+                    </div>
+                    <div class="inline-form-control-grid @GetColumnCSS(nameof(UserDto.AuditFieldsDto.CreatedByName)) @(row.Item.RowCollapsed ? "d-none" : "")">
+                      <label class="col-form-label cb-d-xxl-none">@PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(UserDto.AuditFieldsDto.CreatedByName))</label>
+                      @row.Item.AuditFieldsDto.CreatedByName
+                    </div>
+                    <div class="inline-form-control-grid @GetColumnCSS(nameof(UserDto.IsActive)) @(row.Item.RowCollapsed ? "d-none" : "")">
+                      <label class="col-form-label cb-d-@GetColumnBreakpoint(nameof(UserDto.IsActive))-none">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.IsActive))</label>
+                      <IsActive Value="@row.Item.IsActive" />
+                    </div>
+                    <div class="inline-form-control-grid @GetColumnCSS(nameof(UserDto.PaidUp)) @(row.Item.RowCollapsed ? "d-none" : "")">
+                      <label class="col-form-label cb-d-@GetColumnBreakpoint(nameof(UserDto.PaidUp))-none">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.PaidUp))</label>
+                      <IsActive Value="@row.Item.PaidUp" />
+                    </div>
+                  </Authorized>
+                </AuthorizeView>
+              </div>
+            </RowTemplate>
+            <EmptyTemplate>
+              <div class="gt-grid-row-wrapper">
+                <div class="gt-grid-col">
+                  <EmptyDataRow />
+                </div>
+              </div>
+            </EmptyTemplate>
+          </SmartishTable.Repeater>
+        </div>
+        <div class="gt-grid-footer">
+          <div class="gt-grid-row-wrapper">
+            <div class="gt-grid-col">
+              <SmartishTable.Pagination Context="Pager">
+                <SmartishTablePager Paginator="Pager"></SmartishTablePager>
+              </SmartishTable.Pagination>
+            </div>
+          </div>
+        </div>
+      </div>
+    </SmartishTable.Root>
+  </div>
 }
 
 @inject AuthorizedClient authClient
+@inject AuthenticationStateProvider AuthStateProvider
 @code {
   private SmartishTable.Root<UserDto>? smartishTable;
 
@@ -231,10 +282,90 @@ else
   private SmartishTable.Filters.BooleanOperators? activeOperator = SmartishTable.Filters.BooleanOperators.IsTrue;
   private SmartishTable.Filters.BooleanOperators? paidUpOperator = SmartishTable.Filters.BooleanOperators.Equals;
 
+  private Web.Common.UserIdentity.UserClaimBuilder userInfo = default!;
+
+  private bool filtersCollapsed = true;
+  private bool sortsCollapsed = true;
+
   protected override async Task OnInitializedAsync()
   {
     stringOperators = PropertyReflections.UserDtoProperties.GetStringOperatorsForTypeProperties();
 
+    var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+    userInfo = new Web.Common.UserIdentity.UserClaimBuilder(authState.User);
+
     Dtos = await authClient.GetUsers();
+  }
+
+  private string GetDrawerButtonClass(bool isFilter = false)
+  {
+    if (!userInfo.IsAuthenticated)
+      if (isFilter)
+        return "cb-d-sm-none";
+      else
+        return "cb-d-md-none";
+    else if (userInfo.UserPolicies!.UserAddEditDelete)
+      return "cb-d-xxl-none";
+    else
+      if (isFilter)
+        return "cb-d-md-none";
+      else
+        return "cb-d-lg-none";
+  }
+
+  private string GetColumnBreakpoint(string propertyName)
+  {
+    switch (propertyName)
+    {
+      case nameof(UserDto.CertificationLevel):
+        if (userInfo.UserPolicies!.UserAddEditDelete)
+          return "lg";
+        else if (!userInfo.IsAuthenticated)
+          return "md";
+        else
+          return "lg";
+      case nameof(UserDto.UserMemberTypesString):
+        if (userInfo.UserPolicies!.UserAddEditDelete)
+          return "xl"; 
+        else if (!userInfo.IsAuthenticated)
+          return "sm";
+        else
+          return "md";
+      case nameof(UserDto.Email):
+        if (userInfo.UserPolicies!.UserAddEditDelete)
+          return "lg"; 
+        else if (userInfo.IsAuthenticated)
+          return "sm";
+        break;
+      case nameof(UserDto.RoleNames):
+        return "xl";
+      case nameof(UserDto.AuditFieldsDto.CreatedByName):
+      case nameof(UserDto.AuditFieldsDto.CreatedDate):
+        return "xxl";
+      case nameof(UserDto.IsActive):
+      case nameof(UserDto.PaidUp):
+        return "sm";
+    }
+    return "";
+  }
+
+  private string GetColumnCSS(string propertyName)
+  {
+    var breakpoint = GetColumnBreakpoint(propertyName);
+    switch (propertyName)
+    {
+      case nameof(UserDto.UserMemberTypesString):
+      case nameof(UserDto.Email):
+      case nameof(UserDto.AuditFieldsDto.CreatedByName):
+      case nameof(UserDto.RoleNames):
+        return $"gt-grid-col-{breakpoint} cb-d-{breakpoint}-block";
+      case nameof(UserDto.CertificationLevel):
+      case nameof(UserDto.AuditFieldsDto.CreatedDate):
+      case nameof(UserDto.IsActive):
+      case nameof(UserDto.PaidUp):
+        return $"gt-grid-col-{breakpoint} cb-d-{breakpoint}-block cb-text-{breakpoint}-center";
+      default:
+        return "";
+    }
   }
 }

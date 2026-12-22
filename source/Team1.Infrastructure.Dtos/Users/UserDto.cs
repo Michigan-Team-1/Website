@@ -62,6 +62,11 @@ public class UserDto : UserRoot
   /// </summary>
   public string? Code { get; set; }
 
+  /// <summary>
+  /// UI functionality
+  /// </summary>
+  public bool RowCollapsed { get; set; } = true;
+
   public override bool Equals(object? obj)
   {
     if (obj == null)
