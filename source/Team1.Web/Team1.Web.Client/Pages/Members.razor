@@ -37,30 +37,30 @@ else
               <SmartishTable.Sort Field="o => o.FirstName" Css="canSelect">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.FirstName))</SmartishTable.Sort>
               <AuthorizeView>
                 <Authorized>
-                  <SmartishTable.Sort Field="o => o.Email" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.Email))}")">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.Email))</SmartishTable.Sort>
+                  <SmartishTable.Sort Field="o => o.Email" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.Email), true)}")">@PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.Email))</SmartishTable.Sort>
                 </Authorized>
               </AuthorizeView>
-              <SmartishTable.Sort Field="o => o.CertificationLevel" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.CertificationLevel))}")">
+              <SmartishTable.Sort Field="o => o.CertificationLevel" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.CertificationLevel), true)}")">
                 @PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.CertificationLevel))
               </SmartishTable.Sort>
-              <SmartishTable.Sort Field="o => o.UserMemberTypesString" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.UserMemberTypesString))}")">
+              <SmartishTable.Sort Field="o => o.UserMemberTypesString" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.UserMemberTypesString), true)}")">
                 @PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.UserMemberTypesString))
               </SmartishTable.Sort>
               <AuthorizeView Policy=@nameof(PolicyNames.UserAddEditDelete)>
                 <Authorized>
-                  <SmartishTable.Sort Field="o => o.RoleNames" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.RoleNames))}")">
+                  <SmartishTable.Sort Field="o => o.RoleNames" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.RoleNames), true)}")">
                     @PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.RoleNames))
                   </SmartishTable.Sort>
-                  <SmartishTable.Sort Field="o => o.AuditFieldsDto.CreatedDate" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.AuditFieldsDto.CreatedDate))}")">
+                  <SmartishTable.Sort Field="o => o.AuditFieldsDto.CreatedDate" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.AuditFieldsDto.CreatedDate), true)}")">
                     @PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(EventDto.AuditFieldsDto.CreatedDate))
                   </SmartishTable.Sort>
-                  <SmartishTable.Sort Field="o => o.AuditFieldsDto.CreatedByName" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.AuditFieldsDto.CreatedByName))}")">
+                  <SmartishTable.Sort Field="o => o.AuditFieldsDto.CreatedByName" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.AuditFieldsDto.CreatedByName), true)}")">
                     @PropertyReflections.GetLabelName(PropertyReflections.AuditFieldsDtoProperties, nameof(EventDto.AuditFieldsDto.CreatedByName))
                   </SmartishTable.Sort>
-                  <SmartishTable.Sort Field="o => o.IsActive" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.IsActive))}")">
+                  <SmartishTable.Sort Field="o => o.IsActive" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.IsActive), true)}")">
                     @PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.IsActive))
                   </SmartishTable.Sort>
-                  <SmartishTable.Sort Field="o => o.PaidUp" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.PaidUp))}")">
+                  <SmartishTable.Sort Field="o => o.PaidUp" Css="@($"canSelect {(sortsCollapsed ? "d-none" : "")} {@GetColumnCSS(nameof(UserDto.PaidUp), true)}")">
                     @PropertyReflections.GetLabelName(PropertyReflections.UserDtoProperties, nameof(UserDto.PaidUp))
                   </SmartishTable.Sort>
                 </Authorized>
@@ -290,7 +290,6 @@ else
   protected override async Task OnInitializedAsync()
   {
     stringOperators = PropertyReflections.UserDtoProperties.GetStringOperatorsForTypeProperties();
-
     var authState = await AuthStateProvider.GetAuthenticationStateAsync();
     userInfo = new Web.Common.UserIdentity.UserClaimBuilder(authState.User);
 
@@ -326,14 +325,14 @@ else
           return "lg";
       case nameof(UserDto.UserMemberTypesString):
         if (userInfo.UserPolicies!.UserAddEditDelete)
-          return "xl"; 
+          return "xl";
         else if (!userInfo.IsAuthenticated)
           return "sm";
         else
           return "md";
       case nameof(UserDto.Email):
         if (userInfo.UserPolicies!.UserAddEditDelete)
-          return "lg"; 
+          return "lg";
         else if (userInfo.IsAuthenticated)
           return "sm";
         break;
@@ -349,7 +348,7 @@ else
     return "";
   }
 
-  private string GetColumnCSS(string propertyName)
+  private string GetColumnCSS(string propertyName, bool isHeader = false)
   {
     var breakpoint = GetColumnBreakpoint(propertyName);
     switch (propertyName)
@@ -363,7 +362,10 @@ else
       case nameof(UserDto.AuditFieldsDto.CreatedDate):
       case nameof(UserDto.IsActive):
       case nameof(UserDto.PaidUp):
-        return $"gt-grid-col-{breakpoint} cb-d-{breakpoint}-block cb-text-{breakpoint}-center";
+        if (isHeader)
+          return $"gt-grid-col-{breakpoint} cb-d-{breakpoint}-block";
+        else
+          return $"gt-grid-col-{breakpoint} cb-d-{breakpoint}-block cb-text-{breakpoint}-center";
       default:
         return "";
     }
