@@ -1,5 +1,4 @@
 ﻿@using Microsoft.AspNetCore.Components.Authorization
-@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 @using Team1.Web.Client.Helpers
 
 @inject NavigationManager NavigationManager
@@ -11,15 +10,24 @@
   <AuthorizeView>
     <Authorized>
       <li class="nav-item dropdown">
-        <button class="btn btn-link nav-link dropdown-toggle" @onclick="ToggleProfileMenu" @onfocusout="OutFocusProfileMenu">@context.User.Identity.Name</button>
-        <div class="dropdown-menu dropdown-menu-right @profileCss" aria-labelledby="profileLink">
+        <button class="btn btn-link nav-link dropdown-toggle" @onclick="ToggleProfileMenu" @onfocusout="OutFocusProfileMenu">
+          @if (MainLayout.UserInfo.CanRenewMembership())
+          {
+            <i class="fa-solid fa-arrows-rotate text-warning fa-spin me-1" title="@(MainLayout.UserInfo.PaidThrough == 0 ? "Join" : "Renew") Membership"></i>
+          }
+          <i class="fa-regular fa-circle-user"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end @profileCss" aria-labelledby="profileLink">
           <a class="dropdown-item hover" href="gallery/mine" Match="NavLinkMatch.All">
             <span class="fas fa-images fa-fw" aria-hidden="true"></span>&nbsp; My Gallery
           </a>
           <div class="dropdown-divider"></div>
-          <a class="dropdown-item" href="/UserProfile"><i class="fas fa-user fa-fw"></i> My Account</a>
+          <a class="dropdown-item" href="/UserProfile"><i class="fas fa-user fa-fw"></i> User Profile</a>
+          @if (MainLayout.UserInfo.CanRenewMembership())
+          {
+            <a class="dropdown-item text-warning" href="/UserProfile"><i class="fa-solid fa-arrows-rotate fa-spin"></i> @(MainLayout.UserInfo.PaidThrough == 0 ? "Join" : "Renew") Membership</a>
+          }
           <a class="dropdown-item" href="/Account/Manage/ChangePassword"><i class="fa-solid fa-key fa-fw"></i> Change Password</a>
-          @* <a class="dropdown-item" href=""><i class="fas fa-user fa-fw"></i> Renew Online!</a> *@
           <div class="dropdown-divider"></div>
           <form action="account/logout" method="post">
             <AntiforgeryToken />
@@ -70,6 +78,9 @@
 
 @inject IJSRuntime jsRuntime
 @code {
+  [CascadingParameter]
+  public MainLayout MainLayout { get; set; } = default!;
+
   private string? currentUrl;
   private string? theme;
 

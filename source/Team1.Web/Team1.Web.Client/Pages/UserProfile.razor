@@ -25,13 +25,22 @@ else
       </div>
       <div class="col-sm-4 text-sm-start text-md-end">
         <button type="submit" class="btn btn-primary me-2" accesskey="S"><i class="far fa-save"></i> Save</button>
+        @if (MainLayout.UserInfo.CanRenewMembership())
+        {
+          <button type="button" class="btn btn-success" @onclick="SaveAndRenew"><i class="fas fa-sync-alt"></i> Save &amp; Purchase Membership</button>
+        }
       </div>
     </div>
     <EditUserDetails Dto="Dto" MobileCarriers="mobileCarriers" Updated="ChildUpdated" DtoOriginal="DtoOriginal" Countries="countries" GoverningDistricts="governingDistricts" OnPage=Helpers.PageEnum.UserProfile />
+
     <div class="modal-footer">
       <div class="col"><UnsavedChangesNotifcation Value="dataUpdated" /></div>
       <div class="col text-end">
         <button type="submit" class="btn btn-primary me-2" accesskey="S"><i class="far fa-save"></i> Save</button>
+        @if (MainLayout.UserInfo.CanRenewMembership())
+        {
+          <button type="button" class="btn btn-success" @onclick="SaveAndRenew"><i class="fas fa-sync-alt"></i> Save &amp; Purchase Membership</button>
+        }
       </div>
     </div>
   </EditForm>
@@ -40,7 +49,11 @@ else
 @inject AuthorizedClient client
 @inject AnonymousClient anonClient
 @inject IToastService toastService;
+@inject IModalService modalService
 @code {
+  [CascadingParameter]
+  public MainLayout MainLayout { get; set; } = default!;
+
   [PersistentState]
   public UserDto? DtoOriginal { get; set; } = default!;
 
@@ -80,18 +93,33 @@ else
 
   async Task Save()
   {
+    await SaveChanges();
+  }
+
+  private async Task SaveAndRenew()
+  {
+    if (!_editContext.Validate())
+      return;
+
+    if (await SaveChanges())
+      modalService.Show<MembershipRenewal>("Membership Renewal");
+  }
+
+  private async Task<bool> SaveChanges()
+  {
     Dto.IsUpdated = dataUpdated;
-    if (Dto.IsUpdated)
-    {
-      var data = await client.SaveUserProfile(Dto);
-      if (data != null)
-      {
-        toastService.ShowSuccess("Save successful!");
-        DtoOriginal = data;
-        Dto = DtoOriginal.SerializeJson().DeserializeJson<UserDto>()!;
-        _editContext = new EditContext(Dto);
-      }
-    }
+    if (!Dto.IsUpdated)
+      return true;
+
+    var data = await client.SaveUserProfile(Dto);
+    if (data == null)
+      return false;
+
+    toastService.ShowSuccess("Save successful!");
+    DtoOriginal = data;
+    Dto = DtoOriginal.SerializeJson().DeserializeJson<UserDto>()!;
+    _editContext = new EditContext(Dto);
+    return true;
   }
 
   private void ChildUpdated()

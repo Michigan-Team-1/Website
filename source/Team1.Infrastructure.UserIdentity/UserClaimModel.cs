@@ -8,6 +8,7 @@ public class UserClaimModel
 {
   #region Claim Types
 
+  public const string PaidThroughClaimType = nameof(PaidThrough);
   public const string RoleDataClaimType = nameof(RoleData);
   public const string IPAddressClaimType = nameof(IpAddress);
   public const string OriginalSuffix = "Original";
@@ -18,11 +19,12 @@ public class UserClaimModel
 
   public int UserId { get; set; }
   public int UserIdOriginal { get; set; }
-  public string FirstName { get; set; }
-  public string LastName { get; set; }
-  public string Email { get; set; }
+  public string? FirstName { get; set; }
+  public string? LastName { get; set; }
+  public string? Email { get; set; }
+  public int? PaidThrough { get; set; }
 
-  public string IpAddress { get; set; }
+  public string? IpAddress { get; set; }
 
   public int UtcOffset { get; set; }
 
@@ -43,6 +45,16 @@ public class UserClaimModel
     }
   }
   public UserPolicies? UserPolicies { get; set; }
+
+  public bool CanRenewMembership()
+  {
+    var year = DateTime.Today.Year;
+    var month = DateTime.Today.Month;
+    if (PaidThrough < year)
+      return true;
+
+    return PaidThrough == year && month >= 11;
+  }
 
   protected void SetupPolicies()
   {
@@ -68,11 +80,12 @@ public class UserClaimModel
     {
         new Claim(ClaimTypes.NameIdentifier, UserId.ToString(), ClaimValueTypes.String),
         new Claim(nameof(User.UserId) + OriginalSuffix, UserIdOriginal.ToString(), ClaimValueTypes.Integer),
-        new Claim(ClaimTypes.GivenName, FirstName, ClaimValueTypes.String),
-        new Claim(ClaimTypes.Surname, LastName, ClaimValueTypes.String),
-        new Claim(ClaimTypes.Email, Email, ClaimValueTypes.String),
-        new Claim(ClaimTypes.Name, Email, ClaimValueTypes.String),
-        new Claim(ClaimTypes.Role, IsAdmin ? "Admin" : "", ClaimValueTypes.String)
+        new Claim(ClaimTypes.GivenName, FirstName!, ClaimValueTypes.String),
+        new Claim(ClaimTypes.Surname, LastName!, ClaimValueTypes.String),
+        new Claim(ClaimTypes.Email, Email!, ClaimValueTypes.String),
+        new Claim(ClaimTypes.Name, Email!, ClaimValueTypes.String),
+        new Claim(ClaimTypes.Role, IsAdmin ? "Admin" : "", ClaimValueTypes.String),
+        new Claim(PaidThroughClaimType, PaidThrough.ToString(), ClaimValueTypes.Integer32)
     };
 
     return claims;

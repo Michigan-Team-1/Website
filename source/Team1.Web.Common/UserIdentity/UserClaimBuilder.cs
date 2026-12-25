@@ -31,6 +31,7 @@ namespace Team1.Web.Common.UserIdentity
       UserIdOriginal = UserClaimInt(nameof(User.UserId) + OriginalSuffix);
       FirstName = UserClaimString(ClaimTypes.GivenName);
       LastName = UserClaimString(ClaimTypes.Surname);
+      PaidThrough = UserClaimInt(PaidThroughClaimType);
 
       var roleDataString = UserClaimString(RoleDataClaimType);
       if (!string.IsNullOrEmpty(roleDataString))
@@ -44,52 +45,54 @@ namespace Team1.Web.Common.UserIdentity
     }
 
     /// <summary>
-  /// Generates additional claims for the passed in user for the SERVER
-  /// These claims the ones that identity server DOES NOT already create
-  /// 
-  /// Can setup impersonation if optional user is passed in.
-  /// </summary>
-  /// <param name="user">user to impersonate</param>
-  /// <param name="roles">user's roles</param>
-  /// <param name="ipAddress">user's ip Address</param>
-  /// <param name="userToImpersonate">user to impersonate</param>
-  /// <returns>claims list</returns>
-  public static List<Claim> GenerateClaimsServer(User user, IList<Role>? roles, string? ipAddress, User? userToImpersonate = null)
-  {
-    var claimsBasedOnUser = userToImpersonate ?? user;
-    var role = roles?.OrderBy(o => o.Level).FirstOrDefault();
-    var claims = GenerateClaimsClient(user, userToImpersonate);
+    /// Generates additional claims for the passed in user for the SERVER
+    /// These claims the ones that identity server DOES NOT already create
+    /// 
+    /// Can setup impersonation if optional user is passed in.
+    /// </summary>
+    /// <param name="user">user to impersonate</param>
+    /// <param name="roles">user's roles</param>
+    /// <param name="ipAddress">user's ip Address</param>
+    /// <param name="userToImpersonate">user to impersonate</param>
+    /// <returns>claims list</returns>
+    public static List<Claim> GenerateClaimsServer(User user, IList<Role>? roles, string? ipAddress, User? userToImpersonate = null)
+    {
+      var claimsBasedOnUser = userToImpersonate ?? user;
+      var role = roles?.OrderBy(o => o.Level).FirstOrDefault();
+      var claims = GenerateClaimsClient(user, userToImpersonate);
 
-    if (ipAddress != null)
-      claims.Add(new Claim(IPAddressClaimType, ipAddress, ClaimValueTypes.String));
+      claims.Add(new Claim(PaidThroughClaimType, user.PaidThroughYear.ToString(), ClaimValueTypes.Integer32));
 
-    if (role != null && role.Data != null)
-      claims.Add(new Claim(RoleDataClaimType, role.Data, ClaimValueTypes.String));
+      if (ipAddress != null)
+        claims.Add(new Claim(IPAddressClaimType, ipAddress, ClaimValueTypes.String));
 
-    return claims;
-  }
+      if (role != null && role.Data != null)
+        claims.Add(new Claim(RoleDataClaimType, role.Data, ClaimValueTypes.String));
 
-  /// <summary>
-  /// Generates additional claims for the passed in user for the CLIENT
-  /// These claims the ones that identity server DOES NOT already create
-  /// 
-  /// Can setup impersonation if optional user is passed in.
-  /// </summary>
-  /// <param name="user">user to impersonate</param>
-  /// <param name="userToImpersonate">user to impersonate</param>
-  /// <returns>claims list</returns>
-  public static List<Claim> GenerateClaimsClient(User user, User? userToImpersonate = null)
-  {
-    var claimsBasedOnUser = userToImpersonate ?? user;
-    var claims = new List<Claim>()
+      return claims;
+    }
+
+    /// <summary>
+    /// Generates additional claims for the passed in user for the CLIENT
+    /// These claims the ones that identity server DOES NOT already create
+    /// 
+    /// Can setup impersonation if optional user is passed in.
+    /// </summary>
+    /// <param name="user">user to impersonate</param>
+    /// <param name="userToImpersonate">user to impersonate</param>
+    /// <returns>claims list</returns>
+    public static List<Claim> GenerateClaimsClient(User user, User? userToImpersonate = null)
+    {
+      var claimsBasedOnUser = userToImpersonate ?? user;
+      var claims = new List<Claim>()
           {
               new Claim(nameof(User.UserId) + OriginalSuffix, user.UserId.ToString(), ClaimValueTypes.Integer),
               new Claim(ClaimTypes.GivenName, claimsBasedOnUser.FirstName, ClaimValueTypes.String),
               new Claim(ClaimTypes.Surname, claimsBasedOnUser.LastName, ClaimValueTypes.String),
           };
 
-    return claims;
-  }
+      return claims;
+    }
 
     #region helpers
 

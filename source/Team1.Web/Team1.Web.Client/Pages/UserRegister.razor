@@ -26,6 +26,15 @@ else
         <button type="submit" class="btn btn-primary me-2" accesskey="S"><i class="far fa-save"></i> Save</button>
       </div>
     </div>
+    <section class="my-4">
+      <h5 class="">What does Membership Include?</h5>
+      <ul>
+        <li>Membership is $30 per year.  You will be supporting one of the oldest Tripoli prefectures.</li>
+        <li>Once you are logged in, go to your user profile (menu under your email address) to pay for your membership.</li>
+        <li>Members receive a reduction on launch fees.</li>
+        <li>Members can rent a Tracki (GPS tracker) for $1 per launch.</li>
+      </ul>
+    </section>
     <EditUserDetails Dto="Dto" MobileCarriers="mobileCarriers" Updated="ChildUpdated" DtoOriginal="DtoOriginal" Countries="countries" GoverningDistricts="governingDistricts" OnPage=Helpers.PageEnum.UserRegister />
     <div class="modal-footer">
       <div class="col"><UnsavedChangesNotifcation Value="dataUpdated" /></div>
@@ -51,7 +60,7 @@ else
   [PersistentState]
   public List<CountryDto>? countries { get; set; }
   [PersistentState]
-  public List<GoverningDistrictDto>? governingDistricts{ get; set; }
+  public List<GoverningDistrictDto>? governingDistricts { get; set; }
 
   private EditContext _editContext = default!;
 
@@ -65,15 +74,15 @@ else
 
   protected override async Task OnInitializedAsync()
   {
-      mobileCarriers = await anonClient.GetMobileCarriers(); ;
-      countries = await anonClient.GetCountries();
-      governingDistricts = await anonClient.GetGoverningDistricts();
+    mobileCarriers = await anonClient.GetMobileCarriers(); ;
+    countries = await anonClient.GetCountries();
+    governingDistricts = await anonClient.GetGoverningDistricts();
 
     var country = countries!.First(w => w.CountryId == 840);
     DtoOriginal = new UserDto()
-      {
-        UserId = -1, // required to make the password field required
-        Addresses = new List<AddressDto>()
+    {
+      UserId = -1, // required to make the password field required
+      Addresses = new List<AddressDto>()
         {
           new AddressDto()
           {
@@ -87,10 +96,10 @@ else
                 },
           }
         },
-        BirthDate = DateTime.Today.AddYears(-35),
-        AuditFieldsDto = new AuditFieldsDto(),
-        IsActive = true,
-      };
+      BirthDate = DateTime.Today.AddYears(-35),
+      AuditFieldsDto = new AuditFieldsDto(),
+      IsActive = true,
+    };
 
     Dto = DtoOriginal.SerializeJson().DeserializeJson<UserDto>()!;
     _editContext = new EditContext(Dto);

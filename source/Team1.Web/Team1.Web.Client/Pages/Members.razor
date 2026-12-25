@@ -25,7 +25,7 @@ else
 {
   <div class="gt-grid-container">
     <SmartishTable.Root SafeList="Dtos" @ref="smartishTable" HeaderTag="div">
-      <div class="members-grid-root @(!userInfo.IsAuthenticated ? "members-unauthorized-grid" : userInfo.UserPolicies!.UserAddEditDelete ? "members-admin-grid" : "members-grid") gt-grid gt-grid-striped gt-grid-hover">
+      <div class="members-grid-root @(!MainLayout.UserInfo.IsAuthenticated ? "members-unauthorized-grid" : MainLayout.UserInfo.UserPolicies!.UserAddEditDelete ? "members-admin-grid" : "members-grid") gt-grid gt-grid-striped gt-grid-hover">
         <div class="gt-child-grid sticky-md-top sticky-undernav">
           <div class="gt-grid-header">
             <div class="gt-grid-row-wrapper">
@@ -269,8 +269,10 @@ else
 }
 
 @inject AuthorizedClient authClient
-@inject AuthenticationStateProvider AuthStateProvider
 @code {
+  [CascadingParameter]
+  public MainLayout MainLayout { get; set; } = default!;
+
   private SmartishTable.Root<UserDto>? smartishTable;
 
   [PersistentState]
@@ -282,7 +284,6 @@ else
   private SmartishTable.Filters.BooleanOperators? activeOperator = SmartishTable.Filters.BooleanOperators.IsTrue;
   private SmartishTable.Filters.BooleanOperators? paidUpOperator = SmartishTable.Filters.BooleanOperators.Equals;
 
-  private Web.Common.UserIdentity.UserClaimBuilder userInfo = default!;
 
   private bool filtersCollapsed = true;
   private bool sortsCollapsed = true;
@@ -290,20 +291,18 @@ else
   protected override async Task OnInitializedAsync()
   {
     stringOperators = PropertyReflections.UserDtoProperties.GetStringOperatorsForTypeProperties();
-    var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-    userInfo = new Web.Common.UserIdentity.UserClaimBuilder(authState.User);
 
     Dtos = await authClient.GetUsers();
   }
 
   private string GetDrawerButtonClass(bool isFilter = false)
   {
-    if (!userInfo.IsAuthenticated)
+    if (!MainLayout.UserInfo.IsAuthenticated)
       if (isFilter)
         return "cb-d-sm-none";
       else
         return "cb-d-md-none";
-    else if (userInfo.UserPolicies!.UserAddEditDelete)
+    else if (MainLayout.UserInfo.UserPolicies!.UserAddEditDelete)
       return "cb-d-xxl-none";
     else
       if (isFilter)
@@ -317,23 +316,23 @@ else
     switch (propertyName)
     {
       case nameof(UserDto.CertificationLevel):
-        if (userInfo.UserPolicies!.UserAddEditDelete)
+        if (MainLayout.UserInfo.UserPolicies!.UserAddEditDelete)
           return "lg";
-        else if (!userInfo.IsAuthenticated)
+        else if (!MainLayout.UserInfo.IsAuthenticated)
           return "md";
         else
           return "lg";
       case nameof(UserDto.UserMemberTypesString):
-        if (userInfo.UserPolicies!.UserAddEditDelete)
+        if (MainLayout.UserInfo.UserPolicies!.UserAddEditDelete)
           return "xl";
-        else if (!userInfo.IsAuthenticated)
+        else if (!MainLayout.UserInfo.IsAuthenticated)
           return "sm";
         else
           return "md";
       case nameof(UserDto.Email):
-        if (userInfo.UserPolicies!.UserAddEditDelete)
+        if (MainLayout.UserInfo.UserPolicies!.UserAddEditDelete)
           return "lg";
-        else if (userInfo.IsAuthenticated)
+        else if (MainLayout.UserInfo.IsAuthenticated)
           return "sm";
         break;
       case nameof(UserDto.RoleNames):
