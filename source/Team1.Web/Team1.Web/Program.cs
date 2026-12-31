@@ -25,6 +25,7 @@ using Team1.Web.Common.UserIdentity;
 using Team1.Web.Common.UserIdentity.Policies;
 using Team1.Web.Components;
 using Team1.Web.Components.Account;
+using Team1.Web.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +39,16 @@ builder.Services.AddControllers().AddJsonOptions((options) =>
 {
   options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
   options.JsonSerializerOptions.Converters.Add(new TextJsonSerializer.DBNullConverter());
+});
+
+builder.Services.AddCors(options =>
+{
+  options.AddPolicy("CorsPolicy", policy =>
+  {
+    policy.AllowAnyOrigin()
+      .AllowAnyMethod()
+      .AllowAnyHeader();
+  });
 });
 
 builder.Services.AddLocalization();
@@ -201,6 +212,8 @@ app.UseHeaderPropagation();
 
 app.UseHttpsRedirection();
 
+app.UseCors("CorsPolicy");
+
 app.UseAntiforgery();
 
 app.MapStaticAssets();
@@ -213,5 +226,7 @@ app.MapControllers();
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
+
+app.MapZeffyWebhook();
 
 app.Run();

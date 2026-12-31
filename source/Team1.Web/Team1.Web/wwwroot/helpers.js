@@ -15,8 +15,17 @@
     element.src = url;
 }
 
-function carouselInit(elementSelector) {
-    var flkty = new Flickity(elementSelector, {
+const carouselInstances = new Map();
+
+function carouselInit(elementSelector, dotNetHelper) {
+    const element = document.querySelector(elementSelector);
+    if (!element) {
+        return;
+    }
+
+    carouselInstances.get(element)?.destroy();
+
+    const flkty = new Flickity(element, {
         wrapAround: true,
         groupCells: true,
         autoPlay: true,
@@ -24,20 +33,18 @@ function carouselInit(elementSelector) {
         lazyLoad: true
     });
 
-    flkty.on('dragStart', flickityDragStart);
-    flkty.on('settle', flickitySettle);
+    flkty.on('dragStart', () => dotNetHelper.invokeMethodAsync('DragStarted'));
+    flkty.on('settle', () => dotNetHelper.invokeMethodAsync('Settled'));
+    carouselInstances.set(element, flkty);
 }
 
-function flickityDragStart() {
-    var jsObjectReference = DotNet.createJSObjectReference(window);
-    DotNet.invokeMethodAsync('Team1.Web.Client', 'DragStarted', jsObjectReference);
-    DotNet.disposeJSObjectReference(jsObjectReference);
-}
-
-function flickitySettle() {
-    var jsObjectReference = DotNet.createJSObjectReference(window);
-    DotNet.invokeMethodAsync('Team1.Web.Client', 'Settled', jsObjectReference);
-    DotNet.disposeJSObjectReference(jsObjectReference);
+function carouselDispose(elementSelector) {
+    const element = document.querySelector(elementSelector);
+    const flkty = element && carouselInstances.get(element);
+    if (flkty) {
+        flkty.destroy();
+        carouselInstances.delete(element);
+    }
 }
 
 function BlazorDownloadFile(filename, contentType, content) {

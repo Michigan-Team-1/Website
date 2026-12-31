@@ -1,4 +1,5 @@
 ﻿@page "/"
+@implements IAsyncDisposable
 @using System.Web
 @using Ical.Net
 @using Ical.Net.CalendarComponents
@@ -103,8 +104,9 @@ else
 
   private string? lightBoxUrl;
   private string show = "";
-
-  private static bool dragInProgress = false;
+  private bool dragInProgress;
+  private bool carouselInitialized;
+  private DotNetObjectReference<Home>? dotNetReference;
 
   private async Task DownloadEvents()
   {
@@ -146,24 +148,47 @@ else
 
   protected override async Task OnAfterRenderAsync(bool firstRender)
   {
-    if (pictures?.Count > 0)
+    if (!carouselInitialized && pictures?.Count > 0)
     {
-      await jsRuntime.InvokeVoidAsync("carouselInit", ".main-carousel");
+      dotNetReference = DotNetObjectReference.Create(this);
+      await jsRuntime.InvokeVoidAsync("carouselInit", ".main-carousel", dotNetReference);
+      carouselInitialized = true;
     }
   }
 
   [JSInvokable]
-  public static Task DragStarted()
+  public Task DragStarted()
   {
     dragInProgress = true;
     return Task.CompletedTask;
   }
 
   [JSInvokable]
-  public static Task Settled()
+  public Task Settled()
   {
     dragInProgress = false;
     return Task.CompletedTask;
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    if (dotNetReference is null)
+    {
+      return;
+    }
+
+    try
+    {
+      await jsRuntime.InvokeVoidAsync("carouselDispose", ".main-carousel");
+    }
+    catch (JSDisconnectedException)
+    {
+    }
+    finally
+    {
+      dotNetReference.Dispose();
+      dotNetReference = null;
+    }
   }
 
   private void ShowLightBox(string url)
