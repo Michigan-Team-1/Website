@@ -58,16 +58,18 @@ public class UserClaimModel
 
   protected void SetupPolicies()
   {
-    UserPolicies = new UserPolicies();
-    UserPolicies.CanImpersonate = IsAdmin;
-    UserPolicies.UserAddEditDelete = IsAdmin;
-    UserPolicies.UserProfileEdit = IsAuthenticated;// everyone can
+    UserPolicies = new UserPolicies
+    {
+      CanImpersonate = IsAdmin,
+      UserAddEditDelete = IsAdmin,
+      UserProfileEdit = IsAuthenticated,// everyone can
 
-    UserPolicies.AnnouncementAddEditDelete = IsAdmin;
-    UserPolicies.CanApprovePicture = IsAdmin;
-    UserPolicies.EventAddEditDelete = IsAdmin;
-    UserPolicies.LocationAddEditDelete = IsAdmin;
-    UserPolicies.PictureAddEditDelete = IsAuthenticated; // everyone can
+      AnnouncementAddEditDelete = IsAdmin,
+      CanApprovePicture = IsAdmin,
+      EventAddEditDelete = IsAdmin,
+      LocationAddEditDelete = IsAdmin,
+      PictureAddEditDelete = IsAuthenticated // everyone can
+    };
   }
 
   /// <summary>

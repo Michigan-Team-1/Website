@@ -3,6 +3,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Team1.Entities;
+using Team1.Model;
+using Team1.Model.Enums;
 
 namespace Team1.Web.Endpoints;
 
@@ -40,6 +42,17 @@ public static class ZeffyWebhookEndpoint
       using var reader = new StreamReader(request.Body, Encoding.UTF8, true, 1024, true);
       var rawBody = await reader.ReadToEndAsync();
       request.Body.Position = 0;
+
+      if (configuration.GetValue<bool>("Zeffy:LogRawbodyToDB"))
+      {
+        dataContext.SystemLogs.Add(new SystemLog
+        {
+          EventDateTime = DateTimeOffset.UtcNow,
+          EventDescription = $"Zeffy webhook raw body: {rawBody}",
+          LogTypeId = LogTypeEnum.Unknown
+        });
+        await dataContext.SaveChangesAsync();
+      }
 
       logger.LogInformation("Received Zeffy webhook raw body: {RawBody}", rawBody);
 
