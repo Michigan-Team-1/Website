@@ -63,7 +63,7 @@ public class DataContext : DbContext, ILoggingContext
 
     // must be after the table configurations.
     foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
-      relationship.DeleteBehavior = DeleteBehavior.Restrict;
+      relationship.DeleteBehavior = relationship.IsOwnership ? DeleteBehavior.Cascade : DeleteBehavior.Restrict;
   }
 
   public IDbContextTransaction Transaction { get; set; }
