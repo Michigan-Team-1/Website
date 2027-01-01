@@ -35,13 +35,15 @@ public static class ZeffyWebhookEndpoint
       if (string.IsNullOrWhiteSpace(campaignId))
       {
         logger.LogError("Zeffy campaign ID is not configured.");
-        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        return Results.Ok();
       }
 
       request.EnableBuffering();
       using var reader = new StreamReader(request.Body, Encoding.UTF8, true, 1024, true);
       var rawBody = await reader.ReadToEndAsync();
       request.Body.Position = 0;
+
+      logger.LogInformation("Received Zeffy webhook raw body: {RawBody}", rawBody);
 
       if (configuration.GetValue<bool>("Zeffy:LogRawbodyToDB"))
       {
@@ -53,8 +55,6 @@ public static class ZeffyWebhookEndpoint
         });
         await dataContext.SaveChangesAsync();
       }
-
-      logger.LogInformation("Received Zeffy webhook raw body: {RawBody}", rawBody);
 
       if (!TryVerifySignature(request.Headers, secret, rawBody, out var signatureError))
       {
@@ -98,9 +98,7 @@ public static class ZeffyWebhookEndpoint
 
       if (eventType == "payment.completed")
       {
-        
           await UpdateMembershipAsync(dataContext, logger, data, dispatchedAt);
-        
       }
 
       logger.LogInformation("Received Zeffy webhook event {EventType} with id {EventId}.", eventType, eventId);
