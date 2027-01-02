@@ -4,9 +4,16 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">@BlazoredModal.Title</h5>
-        <button type="button" class="btn-close" aria-label="Close" @onclick="(async () => await BlazoredModal.CancelAsync())"></button>
+        <button type="button" class="btn-close" aria-label="Close" @onclick="CloseModal"></button>
       </div>
       <div class="modal-body">
+        <ul>
+          <li>Follow Zeffy instructions to pay for membership</li>
+          <li>Be sure to use the same email address for Zeffy that you use to login to the Team-1 site.</li>
+          <li>Once payment is complete, close this modal.</li>
+          <li>It may take a couple minutes to reflect the payment on the page.  You may need to refresh the page.</li>
+          <li>If it does not reflect after a few minutes, please contact the BoD.</li>
+        </ul>
         <ZeffyMembershipEmbed />
       </div>
     </div>
@@ -16,4 +23,9 @@
 @code {
   [CascadingParameter]
   private BlazoredModalInstance BlazoredModal { get; set; } = default!;
+
+  private async Task CloseModal()
+  {
+    await BlazoredModal.CancelAsync();
+  }
 }
